@@ -1,5 +1,8 @@
 import implement.Builtin;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -22,7 +25,6 @@ public class Main {
                 String execute = b.readProcess(fw);
                 if (execute != null) {
                     String[] commands = input.split(" ");
-                    commands[0] = execute;
                     Process process = new ProcessBuilder(commands)
                             .inheritIO()
                             .start();
