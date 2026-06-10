@@ -5,7 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class Builtin {
-    private final String[] types = {"echo", "exit", "type"};
+    private final String[] types = {"echo", "exit", "type", "pwd"};
     private final String path = System.getenv("PATH");
     private final String[] paths = path.split(":");
 
