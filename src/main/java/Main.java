@@ -7,11 +7,17 @@ public class Main {
         while (true) {
             System.out.print("$ ");
             String input = scanner.nextLine();
-            if (input.equals("exit")) {
+            if (input.equals(Builtin.exit.name())) {
                 scanner.close();
                 break;
-            } else if (input.startsWith("echo ")) {
+            } else if (input.startsWith(Builtin.echo.name())) {
                 System.out.println(input.substring(5));
+            } else if (input.startsWith(Builtin.type.name())) {
+                for (Builtin builtin : Builtin.values()) {
+                    if (builtin.name().equals(input.substring(5))) {
+                        System.out.println(builtin.name() + " is a shell builtin");
+                    }
+                }
             } else {
                 System.out.println(input + ": command not found");
             }
