@@ -16,6 +16,8 @@ public class Main {
                 for (Builtin builtin : Builtin.values()) {
                     if (builtin.name().equals(input.substring(5))) {
                         System.out.println(builtin.name() + " is a shell builtin");
+                    } else {
+                        System.out.println(builtin.name() + ": not found");
                     }
                 }
             } else {
