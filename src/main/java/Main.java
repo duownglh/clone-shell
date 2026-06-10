@@ -6,23 +6,18 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         while (true) {
             System.out.print("$ ");
-            String input = scanner.nextLine();
-            if (input.equals(Builtin.exit.name())) {
-                scanner.close();
-                break;
-            } else if (input.startsWith(Builtin.echo.name())) {
-                System.out.println(input.substring(5));
-            } else if (input.startsWith(Builtin.type.name())) {
-                for (Builtin builtin : Builtin.values()) {
-                    if (builtin.name().equals(input.substring(5))) {
-                        System.out.println(builtin.name() + " is a shell builtin");
-                    } else {
-                        System.out.println(builtin.name() + ": not found");
-                    }
+            String input = scanner.nextLine(),
+                    fw = input.indexOf(" ") == -1 ? input : input.substring(0, input.indexOf(" ")),
+                    rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(' ') + 1);
+            if (fw.equals("exit")) System.exit(0);
+            else if (fw.equals("echo")) System.out.println(rem);
+            else if (fw.equals("type")) {
+                if (rem.equals("echo") || rem.equals("type") || rem.equals("exit")) {
+                    System.out.println(rem + " is a shell builtin");
+                } else {
+                    System.out.println(rem + ": not found");
                 }
-            } else {
-                System.out.println(input + ": command not found");
-            }
+            } else System.out.println(fw + ": command not found");
         }
     }
 }
