@@ -1,4 +1,6 @@
 import implement.Builtin;
+
+import java.nio.file.Paths;
 import java.util.Scanner;
 
 public class Main {
@@ -17,6 +19,7 @@ public class Main {
             if (fw.equals("exit")) System.exit(0);
             else if (fw.equals("echo")) System.out.println(rem);
             else if (fw.equals("type")) System.out.println(b.readType(rem));
+            else if (fw.equals("pwd")) System.out.println(Paths.get("").toAbsolutePath());
             else {
                 String execute = b.readProcess(fw);
                 if (execute != null) {
