@@ -16,9 +16,21 @@ public class Main {
                     rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(' ') + 1);
 
             if (fw.equals("exit")) System.exit(0);
-            else if (fw.startsWith("echo")) System.out.println(rem);
-            else if (fw.startsWith("type")) System.out.println(b.readType(rem));
-            else System.out.println(input + ": command not found");
+            else if (fw.equals("echo")) System.out.println(rem);
+            else if (fw.equals("type")) System.out.println(b.readType(rem));
+            else {
+                String execute = b.readProcess(fw);
+                if (execute != null) {
+                    String[] commands = input.split(" ");
+                    commands[0] = execute;
+                    Process process = new ProcessBuilder(commands)
+                            .inheritIO()
+                            .start();
+
+                    process.waitFor();
+                }
+                else System.out.println(input + ": command not found");
+            }
 
         }
     }
