@@ -2,6 +2,8 @@ package global;
 
 import interf.Command;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,5 +35,15 @@ public class CommandRegistry {
     @FunctionalInterface
     public interface CommandFactory {
         Command create();
+    }
+
+    public String readProcess(String res) {
+        for (String path : PathDirection.PATHS) {
+            Path p = Path.of(path, res);
+            if (Files.isExecutable(p)) {
+                return p.toString();
+            }
+        }
+        return null;
     }
 }
