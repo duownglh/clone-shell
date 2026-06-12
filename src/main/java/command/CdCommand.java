@@ -18,16 +18,27 @@ public class CdCommand implements Command {
     public int execute(String[] args) {
         try {
             String absolutePath = args[1];
-            Path checkPath = Paths.get(absolutePath).toAbsolutePath();
             VariablePath variablePath1 = VariablePath.getInstance();
-//            System.out.println("path " + checkPath);
-//            System.out.println("variable path " + variablePath1.getPath());
-            if (!Files.isExecutable(checkPath)) {
-                System.out.println("cd: " + absolutePath + ": No such file or directory");
-            } else {
-//                System.out.println("cd: " + absolutePath);
-                variablePath1.setPath(absolutePath);
+            //Create new path
+            Path newPath;
+
+            //Check path is absolute -> return
+            if (Paths.get(absolutePath).isAbsolute()) {
+                newPath = Paths.get(absolutePath).toAbsolutePath();
             }
+            //Check path is relative -> return
+            else {
+                String currentDir = variablePath1.getPath();
+                newPath = Paths.get(currentDir, absolutePath).toAbsolutePath();
+            }
+            //Follow ./ and ../
+            newPath = newPath.normalize();
+
+            //Check path exist and can execute
+            if (!Files.isExecutable(newPath) || !Files.exists(newPath)) {
+                System.out.println("cd: " + absolutePath + ": No such file or directory");
+            }
+            variablePath1.setPath(newPath.toString());
         } catch (Exception e) {
             System.out.println("Error cd command: " + e.getMessage());
         }
