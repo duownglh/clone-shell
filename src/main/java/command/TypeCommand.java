@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
@@ -24,9 +25,9 @@ public class TypeCommand implements Command {
             System.out.println(res + " is a shell builtin");
         } else {
             for (String path : PathDirection.PATHS) {
-                File file = new File(path, res);
-                if (file.exists() || file.canExecute()) {
-                    System.out.println(res + " is " + file.getAbsolutePath());
+                Path filePath = Paths.get(path, res);
+                if (Files.exists(filePath) && Files.isExecutable(filePath)) {
+                    System.out.println(res + " is " + filePath.toAbsolutePath());
                     return 0;
                 }
             }
