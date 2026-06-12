@@ -26,6 +26,10 @@ public class CdCommand implements Command {
             if (Paths.get(absolutePath).isAbsolute()) {
                 newPath = Paths.get(absolutePath).toAbsolutePath();
             }
+            //Check character ~ return environment Home
+            else if (absolutePath.equals("~")) {
+                newPath = Paths.get(System.getenv("HOME"));
+            }
             //Check path is relative -> return
             else {
                 String currentDir = variablePath1.getPath();
