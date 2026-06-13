@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class CommandRegistry {
     private Map<String, CommandFactory> COMMANDS = new HashMap<>();
@@ -28,7 +29,7 @@ public class CommandRegistry {
         return COMMANDS.containsKey(name);
     }
 
-    public Collection<String> getBuiltinName() {
+    public Set<String> getBuiltinName() {
         return COMMANDS.keySet();
     }
 
