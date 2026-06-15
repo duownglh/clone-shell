@@ -71,8 +71,8 @@ public class CommandCompleter {
                     String matchList = matches.stream()
                             .collect(Collectors.joining("   "));
                     reader.getTerminal().writer().println(matchList);
-                    reader.getTerminal().writer().println("$ ");
-                    reader.getTerminal().writer().println(word);
+                    reader.getTerminal().writer().print("$ ");
+                    reader.getTerminal().writer().print(word);
                     reader.getTerminal().writer().flush();
                 } catch (Exception e) {
                     System.out.println("Error func complete: " + e.getMessage());
