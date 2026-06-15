@@ -19,18 +19,12 @@ public class Main {
         CommandBootstrap.registry(registry);
 
         Terminal terminal = TerminalBuilder.builder().system(true).build();
-        DefaultParser parser = new DefaultParser();
-        parser.setEscapeChars(null);
 
         CommandCompleter.ExecutableCompleter executableCompleter = new CommandCompleter.ExecutableCompleter(registry);
-
-        String [] commandNames = registry.getBuiltinName().toArray(new String[0]);
-        StringsCompleter stringsCompleter = new StringsCompleter(commandNames);
 
         LineReader reader = LineReaderBuilder.builder()
                 .terminal(terminal)
                 .completer(executableCompleter)
-                .parser(parser)
                 .build();
 
         String prompt = "$ ";
