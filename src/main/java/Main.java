@@ -25,6 +25,7 @@ public class Main {
         LineReader reader = LineReaderBuilder.builder()
                 .terminal(terminal)
                 .completer(executableCompleter)
+                .option(LineReader.Option.COMPLETE_IN_WORD, false)
                 .build();
 
         String prompt = "$ ";

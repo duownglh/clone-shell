@@ -8,9 +8,11 @@ import org.jline.reader.ParsedLine;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public class CommandCompleter {
     public static class ExecutableCompleter implements Completer {
@@ -20,6 +22,9 @@ public class CommandCompleter {
         private long cacheTime = 0;
         private static final long CACHE_DURATION = 60000;
 
+        private String lastWord = "";
+        private List<String> lastMatches = new ArrayList<>();
+
         public ExecutableCompleter(CommandRegistry commandRegistry) {
             this.commandRegistry = commandRegistry;
             this.executables = new HashSet<>();
@@ -28,17 +33,32 @@ public class CommandCompleter {
         @Override
         public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates) {
             String word = line.word();
+            if (!word.equals(lastWord)) {
+                lastWord = word;
+                lastMatches.clear();
+            }
 
             Set<String> commands = new HashSet<>();
             commands.addAll(commandRegistry.getBuiltinName());
             commands.addAll(getExecutables());
 
-            commands.stream()
-                    .filter(command -> command.startsWith(word))
+            List<String> matches = commands.stream()
+                    .filter(cmd -> cmd.startsWith(word))
                     .sorted()
-                    .forEach(command -> {
-                        candidates.add(new Candidate(command, command, null, null, " ", null, true));
-                    });
+                    .collect(Collectors.toList());
+
+            lastMatches = matches;
+            if (matches.size() > 1) {
+                try {
+                    reader.getTerminal().writer().write("\u0007");
+                    reader.getTerminal().writer().flush();
+                } catch (Exception e) {
+                    System.out.println("Error func complete: " + e.getMessage());
+                }
+            }
+            matches.forEach(match -> {
+                candidates.add(new Candidate(match, match, null, null, " ", null, true));
+            });
         }
 
         private Set<String> getExecutables() {
@@ -60,7 +80,7 @@ public class CommandCompleter {
                     continue;
                 }
                 File[] files = file.listFiles();
-                if  (files == null) {
+                if (files == null) {
                     continue;
                 }
                 for (File f : files) {
