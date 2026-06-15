@@ -24,6 +24,7 @@ public class CommandCompleter {
 
         private String lastWord = "";
         private List<String> lastMatches = new ArrayList<>();
+        private int tabCount = 0;
 
         public ExecutableCompleter(CommandRegistry commandRegistry) {
             this.commandRegistry = commandRegistry;
@@ -35,8 +36,11 @@ public class CommandCompleter {
             String word = line.word();
             if (!word.equals(lastWord)) {
                 lastWord = word;
+                tabCount = 0;
                 lastMatches.clear();
             }
+
+            tabCount++;
 
             Set<String> commands = new HashSet<>();
             commands.addAll(commandRegistry.getBuiltinName());
@@ -48,14 +52,34 @@ public class CommandCompleter {
                     .collect(Collectors.toList());
 
             lastMatches = matches;
-            if (matches.size() > 1) {
+
+            if (tabCount == 1) {
+                if (matches.size() > 1) {
+                    try {
+                        reader.getTerminal().writer().write("\u0007");
+                        reader.getTerminal().writer().flush();
+                    } catch (Exception e) {
+                        System.out.println("Error func complete: " + e.getMessage());
+                    }
+                }
+                return;
+            }
+
+            if (tabCount == 2 && matches.size() > 1) {
                 try {
-                    reader.getTerminal().writer().write("\u0007");
+                    reader.getTerminal().writer().println();
+                    String matchList = matches.stream()
+                            .collect(Collectors.joining("   "));
+                    reader.getTerminal().writer().println(matchList);
+                    reader.getTerminal().writer().flush();
+                    reader.getTerminal().writer().println("$ ");
+                    reader.getTerminal().writer().println(word);
                     reader.getTerminal().writer().flush();
                 } catch (Exception e) {
                     System.out.println("Error func complete: " + e.getMessage());
                 }
             }
+
             matches.forEach(match -> {
                 candidates.add(new Candidate(match, match, null, null, " ", null, true));
             });
