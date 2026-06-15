@@ -71,18 +71,20 @@ public class CommandCompleter {
                     String matchList = matches.stream()
                             .collect(Collectors.joining("   "));
                     reader.getTerminal().writer().println(matchList);
-                    reader.getTerminal().writer().flush();
                     reader.getTerminal().writer().println("$ ");
                     reader.getTerminal().writer().println(word);
                     reader.getTerminal().writer().flush();
                 } catch (Exception e) {
                     System.out.println("Error func complete: " + e.getMessage());
                 }
+                return;
             }
 
-            matches.forEach(match -> {
-                candidates.add(new Candidate(match, match, null, null, " ", null, true));
-            });
+            if (tabCount >= 3) {
+                matches.forEach(match -> {
+                    candidates.add(new Candidate(match, match, null, null, " ", null, true));
+                });
+            }
         }
 
         private Set<String> getExecutables() {
