@@ -55,12 +55,11 @@ public class CommandCompleter {
 
             if (tabCount == 1) {
                 if (matches.size() > 1) {
-                    try {
-                        reader.getTerminal().writer().write("\u0007");
-                        reader.getTerminal().writer().flush();
-                    } catch (Exception e) {
-                        System.out.println("Error func complete: " + e.getMessage());
-                    }
+                    reader.getTerminal().writer().write("\u0007");
+                    return;
+                } else if (matches.size() == 1) {
+                    candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
+                    return;
                 }
                 return;
             }
