@@ -37,7 +37,7 @@ public class CommandCompleter {
                     .filter(command -> command.startsWith(word))
                     .sorted()
                     .forEach(command -> {
-                        candidates.add(new Candidate(command + " "));
+                        candidates.add(new Candidate(command, command, null, null, " ", null, true));
                     });
         }
 
