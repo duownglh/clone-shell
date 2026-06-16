@@ -24,8 +24,8 @@ public class CommandCompleter {
 
         private String lastWord = "";
         private List<String> lastMatches = new ArrayList<>();
-        //        private int tabCount = 0;
         private String lastCompletedPrefix = "";
+        private boolean bellRung = false;
 
         public ExecutableCompleter(CommandRegistry commandRegistry) {
             this.commandRegistry = commandRegistry;
@@ -37,12 +37,10 @@ public class CommandCompleter {
             String word = line.word();
             if (!word.equals(lastWord)) {
                 lastWord = word;
-//                tabCount = 0;
                 lastMatches.clear();
                 lastCompletedPrefix = word;
+                bellRung = false;
             }
-
-//            tabCount++;
 
             Set<String> commands = new HashSet<>();
             commands.addAll(commandRegistry.getBuiltinName());
@@ -65,54 +63,36 @@ public class CommandCompleter {
             }
 
             String longestCommonPrefix = findLongestCommonPrefix(matches);
-            if (longestCommonPrefix.equals(lastCompletedPrefix)) {
+
+            if (!longestCommonPrefix.equals(lastCompletedPrefix)) {
+                lastCompletedPrefix = longestCommonPrefix;
+                candidates.add(new Candidate(longestCommonPrefix, longestCommonPrefix, null, null, null, null, false));
+                bellRung = false;
+                return;
+            }
+
+            if (!bellRung) {
                 try {
-                    reader.getTerminal().writer().println();
-                    String matchList = matches.stream().collect(Collectors.joining("   "));
-                    reader.getTerminal().writer().println(matchList);
-                    reader.getTerminal().writer().print("$ ");
-                    reader.getTerminal().writer().print(lastCompletedPrefix);
+                    reader.getTerminal().writer().write("\u0007");
                     reader.getTerminal().writer().flush();
+                    bellRung = true;
                 } catch (Exception e) {
-                    throw new RuntimeException(e);
+                    System.out.println("Error ringing bell: " + e.getMessage());
                 }
                 return;
             }
 
-            lastCompletedPrefix = longestCommonPrefix;
-            candidates.add(new Candidate(longestCommonPrefix, longestCommonPrefix, null, null, null, null, false));
+            try {
+                reader.getTerminal().writer().println();
+                String matchList = matches.stream().collect(Collectors.joining("   "));
+                reader.getTerminal().writer().println(matchList);
+                reader.getTerminal().writer().print("$ ");
+                reader.getTerminal().writer().print(lastCompletedPrefix);
+                reader.getTerminal().writer().flush();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
 
-//            if (tabCount == 1) {
-//                if (matches.size() > 1) {
-//                    reader.getTerminal().writer().write("\u0007");
-//                    return;
-//                } else if (matches.size() == 1) {
-//                    candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
-//                    return;
-//                }
-//                return;
-//            }
-
-//            if (tabCount == 2 && matches.size() > 1) {
-//                try {
-//                    reader.getTerminal().writer().println();
-//                    String matchList = matches.stream()
-//                            .collect(Collectors.joining("   "));
-//                    reader.getTerminal().writer().println(matchList);
-//                    reader.getTerminal().writer().print("$ ");
-//                    reader.getTerminal().writer().print(word);
-//                    reader.getTerminal().writer().flush();
-//                } catch (Exception e) {
-//                    System.out.println("Error func complete: " + e.getMessage());
-//                }
-//                return;
-//            }
-//
-//            if (tabCount >= 3) {
-//                matches.forEach(match -> {
-//                    candidates.add(new Candidate(match, match, null, null, " ", null, true));
-//                });
-//            }
         }
 
         private Set<String> getExecutables() {
