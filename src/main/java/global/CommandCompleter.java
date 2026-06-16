@@ -24,7 +24,8 @@ public class CommandCompleter {
 
         private String lastWord = "";
         private List<String> lastMatches = new ArrayList<>();
-        private int tabCount = 0;
+        //        private int tabCount = 0;
+        private String lastCompletedPrefix = "";
 
         public ExecutableCompleter(CommandRegistry commandRegistry) {
             this.commandRegistry = commandRegistry;
@@ -36,11 +37,12 @@ public class CommandCompleter {
             String word = line.word();
             if (!word.equals(lastWord)) {
                 lastWord = word;
-                tabCount = 0;
+//                tabCount = 0;
                 lastMatches.clear();
+                lastCompletedPrefix = word;
             }
 
-            tabCount++;
+//            tabCount++;
 
             Set<String> commands = new HashSet<>();
             commands.addAll(commandRegistry.getBuiltinName());
@@ -53,37 +55,64 @@ public class CommandCompleter {
 
             lastMatches = matches;
 
-            if (tabCount == 1) {
-                if (matches.size() > 1) {
-                    reader.getTerminal().writer().write("\u0007");
-                    return;
-                } else if (matches.size() == 1) {
-                    candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
-                    return;
-                }
+            if (matches.isEmpty()) {
                 return;
             }
 
-            if (tabCount == 2 && matches.size() > 1) {
+            if (matches.size() == 1) {
+                candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
+                return;
+            }
+
+            String longestCommonPrefix = findLongestCommonPrefix(matches);
+            if (longestCommonPrefix.equals(lastCompletedPrefix)) {
                 try {
                     reader.getTerminal().writer().println();
-                    String matchList = matches.stream()
-                            .collect(Collectors.joining("   "));
+                    String matchList = matches.stream().collect(Collectors.joining("   "));
                     reader.getTerminal().writer().println(matchList);
                     reader.getTerminal().writer().print("$ ");
-                    reader.getTerminal().writer().print(word);
+                    reader.getTerminal().writer().print(lastCompletedPrefix);
                     reader.getTerminal().writer().flush();
                 } catch (Exception e) {
-                    System.out.println("Error func complete: " + e.getMessage());
+                    throw new RuntimeException(e);
                 }
                 return;
             }
 
-            if (tabCount >= 3) {
-                matches.forEach(match -> {
-                    candidates.add(new Candidate(match, match, null, null, " ", null, true));
-                });
-            }
+            lastCompletedPrefix = longestCommonPrefix;
+            candidates.add(new Candidate(longestCommonPrefix, longestCommonPrefix, null, null, " ", null, true));
+
+//            if (tabCount == 1) {
+//                if (matches.size() > 1) {
+//                    reader.getTerminal().writer().write("\u0007");
+//                    return;
+//                } else if (matches.size() == 1) {
+//                    candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
+//                    return;
+//                }
+//                return;
+//            }
+
+//            if (tabCount == 2 && matches.size() > 1) {
+//                try {
+//                    reader.getTerminal().writer().println();
+//                    String matchList = matches.stream()
+//                            .collect(Collectors.joining("   "));
+//                    reader.getTerminal().writer().println(matchList);
+//                    reader.getTerminal().writer().print("$ ");
+//                    reader.getTerminal().writer().print(word);
+//                    reader.getTerminal().writer().flush();
+//                } catch (Exception e) {
+//                    System.out.println("Error func complete: " + e.getMessage());
+//                }
+//                return;
+//            }
+//
+//            if (tabCount >= 3) {
+//                matches.forEach(match -> {
+//                    candidates.add(new Candidate(match, match, null, null, " ", null, true));
+//                });
+//            }
         }
 
         private Set<String> getExecutables() {
@@ -117,9 +146,27 @@ public class CommandCompleter {
             return executables;
         }
 
-        public void refreshCache() {
-            cacheTime = 0;
-            executables.clear();
+        private String findLongestCommonPrefix(List<String> matches) {
+            if (matches.isEmpty()) {
+                return "";
+            }
+            if (matches.size() == 1) {
+                return matches.get(0);
+            }
+            String reference = matches.get(0);
+            int prefixLength = reference.length();
+            for (int i = 1; i < matches.size(); i++) {
+                String current = matches.get(i);
+                int j = 0;
+                while (j < prefixLength && j < current.length() && reference.charAt(j) == current.charAt(j)) {
+                    j++;
+                }
+                prefixLength = Math.min(prefixLength, j);
+                if (prefixLength == 0) {
+                    break;
+                }
+            }
+            return reference.substring(0, prefixLength);
         }
     }
 }
