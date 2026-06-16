@@ -80,7 +80,7 @@ public class CommandCompleter {
             }
 
             lastCompletedPrefix = longestCommonPrefix;
-            candidates.add(new Candidate(longestCommonPrefix, longestCommonPrefix, null, null, null, null, true));
+            candidates.add(new Candidate(longestCommonPrefix, longestCommonPrefix, null, null, null, null, false));
 
 //            if (tabCount == 1) {
 //                if (matches.size() > 1) {
