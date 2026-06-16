@@ -60,7 +60,7 @@ public class CommandCompleter {
             }
 
             if (matches.size() == 1) {
-                candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, " ", null, true));
+                candidates.add(new Candidate(matches.get(0), matches.get(0), null, null, null, null, true));
                 return;
             }
 
