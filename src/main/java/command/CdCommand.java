@@ -16,6 +16,9 @@ public class CdCommand implements Command {
 
     @Override
     public int execute(String[] args) {
+        if (args.length == 1) {
+            return 0;
+        }
         try {
             String absolutePath = args[1];
             VariablePath variablePath1 = VariablePath.getInstance();
